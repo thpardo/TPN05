@@ -1,0 +1,6 @@
+USE [DBRedSocial];
+GO
+
+ALTER TABLE dbo.Publicaciones
+ALTER COLUMN Imagen VARCHAR(500) NULL;
+GO

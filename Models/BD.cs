@@ -39,15 +39,17 @@ public class BD
         }
     }
 
-    public int VerificarUsuarioExistente(string NombreUsuario)
+    public bool UsuarioExiste(string NombreUsuario)
     {
         using (var connection = ObtenerConexion())
         {
-            string query = @"SELECT COUNT(*)
-                             FROM Usuarios
-                             WHERE NombreUsuario = @NombreUsuario";
+            string query = @"SELECT CAST(CASE WHEN EXISTS (
+                                 SELECT 1
+                                 FROM Usuarios
+                                 WHERE NombreUsuario = @NombreUsuario
+                             ) THEN 1 ELSE 0 END AS bit)";
 
-            return connection.ExecuteScalar<int>(
+            return connection.ExecuteScalar<bool>(
                 query,
                 new { NombreUsuario }
             );
@@ -77,22 +79,42 @@ public class BD
         }
     }
 
-    public List<Publicaciones> ObtenerPublicacionesPaginadas(int pagina)
+    public List<Publicaciones> ObtenerPublicacionesPaginadas(int desde, int idUsuario, int cantidad = 10)
     {
         using (var connection = ObtenerConexion())
         {
-            int cantidad = 10;
-            int desplazamiento = (pagina - 1) * cantidad;
-
-            string query = @"SELECT * FROM Publicaciones
-                             ORDER BY FechaPublicacion DESC
+            string query = @"SELECT P.*, U.NombreUsuario,
+                                    (SELECT COUNT(*)
+                                     FROM PublicacionesMeGusta M
+                                     WHERE M.[IdPublicación] = P.Id) AS CantidadMeGusta,
+                                    CAST(CASE WHEN EXISTS (
+                                        SELECT 1
+                                        FROM PublicacionesMeGusta M
+                                        WHERE M.[IdPublicación] = P.Id
+                                        AND M.IdUsuario = @IdUsuario
+                                    ) THEN 1 ELSE 0 END AS bit) AS LeGustaAlUsuario
+                             FROM Publicaciones P
+                             INNER JOIN Usuarios U ON P.IdUsuario = U.Id
+                             ORDER BY P.FechaPublicacion DESC
                              OFFSET @Desplazamiento ROWS
                              FETCH NEXT @Cantidad ROWS ONLY";
 
             return connection.Query<Publicaciones>(
                 query,
-                new { Desplazamiento = desplazamiento, Cantidad = cantidad }
+                new { Desplazamiento = desde, Cantidad = cantidad, IdUsuario = idUsuario }
             ).ToList();
+        }
+    }
+
+    public bool ExistePublicacion(int idPublicacion)
+    {
+        using (var connection = ObtenerConexion())
+        {
+            string query = @"SELECT COUNT(*)
+                             FROM Publicaciones
+                             WHERE Id = @idPublicacion";
+
+            return connection.ExecuteScalar<int>(query, new { idPublicacion }) > 0;
         }
     }
 
@@ -130,18 +152,42 @@ public class BD
             }
         }
     }
-    public void AgregarComentario(int idPublicacion, int idUsuario, string texto)
+
+    public int ObtenerCantidadMeGusta(int idPublicacion)
     {
         using (var connection = ObtenerConexion())
         {
-            string query = @"INSERT INTO Comentarios
+            string query = @"SELECT COUNT(*)
+                             FROM PublicacionesMeGusta
+                             WHERE [IdPublicación] = @idPublicacion";
+
+            return connection.ExecuteScalar<int>(query, new { idPublicacion });
+        }
+    }
+
+    public Comentarios AgregarComentario(int idPublicacion, int idUsuario, string texto)
+    {
+        using (var connection = ObtenerConexion())
+        {
+            string insertar = @"INSERT INTO Comentarios
                              (IdPublicacion, IdUsuarioComenta, Texto, FechaComentario)
+                             OUTPUT INSERTED.Id
                              VALUES
                              (@idPublicacion, @idUsuario, @texto, GETDATE())";
 
-            connection.Execute(
-                query,
+            int idComentario = connection.QuerySingle<int>(
+                insertar,
                 new { idPublicacion, idUsuario, texto }
+            );
+
+            string query = @"SELECT C.*, U.NombreUsuario
+                             FROM Comentarios C
+                             INNER JOIN Usuarios U ON C.IdUsuarioComenta = U.Id
+                             WHERE C.Id = @idComentario";
+
+            return connection.QuerySingle<Comentarios>(
+                query,
+                new { idComentario }
             );
         }
     }
@@ -150,9 +196,11 @@ public class BD
     {
         using (var connection = ObtenerConexion())
         {
-            string query = @"SELECT * FROM Comentarios
-                             WHERE IdPublicacion = @idPublicacion
-                             ORDER BY FechaComentario ASC";
+            string query = @"SELECT C.*, U.NombreUsuario
+                             FROM Comentarios C
+                             INNER JOIN Usuarios U ON C.IdUsuarioComenta = U.Id
+                             WHERE C.IdPublicacion = @idPublicacion
+                             ORDER BY C.FechaComentario ASC";
 
             return connection.Query<Comentarios>(
                 query,

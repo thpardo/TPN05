@@ -6,23 +6,26 @@
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
 </div>
-<p type = "hidden" id="errorMessage" style="color: red;"></p>
-<form asp-action="Register" method="post" id = "registrarForm">
+@if (ViewBag.ErrorMessage != null)
+{
+    <p class="text-danger" role="alert">@ViewBag.ErrorMessage</p>
+}
+<form asp-controller="Home" asp-action="Register" method="post" id="registrarForm">
     <div class="form-group">
         <label for="NombreUsuario">Nombre de usuario:</label>
-        <input type="text" class="form-control" id="NombreUsuario" name="NombreUsuario" required>
+        <input type="text" class="form-control" id="NombreUsuario" name="NombreUsuario" maxlength="50" required>
     </div>
     <div class="form-group">
         <label for="Contraseña">Contraseña:</label>
-        <input type="password" class="form-control" id="Contraseña" name="Contraseña" required>
+        <input type="password" class="form-control" id="Contraseña" name="Contraseña" maxlength="50" required>
     </div>
         <div class="form-group">
         <label for="Nombre">Nombre:</label>
-        <input type="text" class="form-control" id="Nombre" name="Nombre" required>
+        <input type="text" class="form-control" id="Nombre" name="Nombre" maxlength="50" required>
     </div>
         <div class="form-group">
         <label for="Apellido">Apellido:</label>
-        <input type="text" class="form-control" id="Apellido" name="Apellido" required>
+        <input type="text" class="form-control" id="Apellido" name="Apellido" maxlength="50" required>
     </div>
     <button type="submit" class="btn btn-primary">Registrarse</button>
 </form>

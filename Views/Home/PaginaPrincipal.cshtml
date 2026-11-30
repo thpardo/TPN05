@@ -10,3 +10,70 @@
 
 
 <a asp-controller="Home" asp-action="IrACrear">Crear publicación</a>
+
+<hr>
+
+<div id="publicaciones">
+    @if (ViewBag.Publicaciones == null || ViewBag.Publicaciones.Count == 0)
+    {
+        <p>Todavía no hay publicaciones.</p>
+    }
+    else
+    {
+        @foreach (var publicacion in ViewBag.Publicaciones)
+        {
+            <div class="card mb-3" id="publicacion-@publicacion.Id">
+                <img src="@publicacion.Imagen" class="card-img-top" alt="@publicacion.Titulo">
+                <div class="card-body">
+                    <h5 class="card-title">@publicacion.Titulo</h5>
+                    <p class="card-text">@publicacion.Descripcion</p>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            Publicado por @publicacion.NombreUsuario el @publicacion.FechaPublicacion.ToString("dd/MM/yyyy HH:mm")
+                        </small>
+                    </p>
+                    <button type="button"
+                            class="btn btn-outline-primary boton-me-gusta"
+                            data-id-publicacion="@publicacion.Id"
+                            aria-pressed="@(publicacion.LeGustaAlUsuario ? "true" : "false")">
+                        @(publicacion.LeGustaAlUsuario ? "Ya no me gusta" : "Me gusta")
+                    </button>
+                    <span class="cantidad-me-gusta">@publicacion.CantidadMeGusta</span> Me gusta
+
+                    <div class="comentarios mt-3" id="comentarios-@publicacion.Id">
+                        @if (publicacion.Comentarios.Count == 0)
+                        {
+                            <p class="sin-comentarios">Todavía no hay comentarios.</p>
+                        }
+                        else
+                        {
+                            @foreach (var comentario in publicacion.Comentarios)
+                            {
+                                <p>
+                                    <strong>@comentario.NombreUsuario</strong>: @comentario.Texto
+                                    <small class="text-muted">@comentario.FechaComentario.ToString("dd/MM/yyyy HH:mm")</small>
+                                </p>
+                            }
+                        }
+                    </div>
+
+                    <form class="form-comentario mt-2" data-id-publicacion="@publicacion.Id">
+                        <textarea class="form-control mb-2" name="texto" rows="2" placeholder="Escribe un comentario..." required></textarea>
+                        <button type="submit" class="btn btn-primary btn-sm">Comentar</button>
+                        <p class="text-danger error-comentario" role="alert"></p>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<form id="formularioTokenMeGusta" hidden>
+    @Html.AntiForgeryToken()
+</form>
+<p id="errorMeGusta" class="text-danger" role="alert"></p>
+
+<button type="button" id="verMas" class="btn btn-primary">Ver más</button>
+<p id="errorVerMas" class="text-danger" role="alert"></p>
+
+
