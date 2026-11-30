@@ -1,0 +1,12 @@
+
+<div class="text-center">
+    <h1 class="display-4">Página Principal</h1>
+    <p>Bienvenido a nuestra red social, @ViewBag.NombreUsuario</p>
+</div>
+
+<form asp-action="Logout" method="post">
+    <button type="submit">Cerrar Sesión</button>
+</form>
+
+
+<a asp-controller="Home" asp-action="IrACrear">Crear publicación</a>

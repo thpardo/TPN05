@@ -51,7 +51,7 @@ public class HomeController : Controller
         }
 
         ViewBag.NombreUsuario = nombreUsuario;
-        return View();
+        return View("PaginaPrincipal");
     }
 
     public IActionResult Register(string NombreUsuario, string Contraseña, string Nombre, string Apellido, string TipoUsuario)
@@ -69,7 +69,6 @@ public class HomeController : Controller
             Contraseña = Contraseña,
             Nombre = Nombre,
             Apellido = Apellido,
-            TipoUsuario = TipoUsuario
         };
         existingUserCount = bd.VerificarUsuarioExistente(NombreUsuario);
         if (existingUserCount > 0)
@@ -78,7 +77,7 @@ public class HomeController : Controller
             return View("Registrar");
         }
         bd.RegistrarUsuario(usuario);
-        return View("Bienvenida");
+        return View("PaginaPrincipal");
     }
 
     [HttpPost]
@@ -88,6 +87,32 @@ public class HomeController : Controller
     {
         HttpContext.Session.Clear();
         return RedirectToAction("Index");
+    }
+
+    BD bd = new BD();
+
+
+    [HttpPost]
+    public IActionResult CrearPublicacion(string Titulo, string Descripcion, string Imagen)
+    {
+        Publicaciones publicacion = new Publicaciones(bd.ObtenerIdPublicaciones(), Titulo, Descripcion, Imagen, DateTime.Now);
+        publicacion.IdUsuario = (int)HttpContext.Session.GetInt32("nombreUsuario");
+        publicacion.FechaPublicacion = DateTime.Now;
+
+        bd.CrearPublicacion(publicacion);
+
+        return RedirectToAction("PaginaPrincipal");
+    }
+
+    public IActionResult IrACrear()
+    {
+        
+        var nombreUsuario = HttpContext.Session.GetString(SessionUserKey);
+        if (string.IsNullOrEmpty(nombreUsuario))
+        {
+            return RedirectToAction(nameof(Index));
+        }
+        return View("CrearPublicacion");
     }
 }
 

@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
+
+
+<form asp-action="CrearPublicacion" method="post">
+
+    <div class="form-group">
+        <label for="Titulo">Título:</label>
+        <input type="text" class="form-control" id="Titulo" name="Titulo" required>
+    </div>
+
+    <div class="form-group">
+        <label for="Descripcion">Descripción:</label>
+        <textarea class="form-control" id="Descripcion" name="Descripcion" required></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="Imagen">Imagen:</label>
+        <input type="text" class="form-control" id="Imagen" name="Imagen" required>
+    </div>
+
+    <br>
+
+    <button type="submit" class="btn btn-primary">Publicar</button>
+
+</form>
+
+<br>
+
+<form asp-controller="Home" asp-action="Logout" method="post">
+    <button type="submit" class="btn btn-danger">Cerrar Sesión</button>
+</form>
